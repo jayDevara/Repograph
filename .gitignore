@@ -27,6 +27,14 @@
 .DS_Store
 *.pem
 
+# Local coding assistant configuration
+/.agents/
+/.claude/
+/.codex/
+/.continue/
+/AGENTS.md
+/CLAUDE.md
+
 # debug
 npm-debug.log*
 yarn-debug.log*
