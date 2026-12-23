@@ -30,7 +30,7 @@ against the parser's SHA-256 hashes at the immutable analysed commit. Files over
 2 MiB or context over 350,000 characters produce a visible failure; neighbours
 are never silently dropped.
 
-Each Explain click checks GitHub HEAD and each selected member's raw content
+Each Explain click reads HEAD from GitHub's public Git ref advertisement and checks each selected member's raw content
 hash. Changed contents or any moved HEAD produces a stale notice and a rerun
 control, without generating new prose against the old graph. Existing prose
 remains visible. GitHub errors are surfaced instead of assuming freshness.

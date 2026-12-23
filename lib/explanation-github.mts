@@ -2,19 +2,61 @@ import { githubRepository } from "../pipeline/github.mts";
 import type { ExplanationContext } from "./explanation-context.mts";
 import { hash, sourceSummary } from "./explanation-context.mts";
 
-async function githubFetch(url: string) {
-  const response = await fetch(url, { headers: { "User-Agent": "Repograph", Accept: "application/vnd.github.sha" },
+const refAdvertisementType = "application/x-git-upload-pack-advertisement";
+const refAdvertisementPrefix = "001e# service=git-upload-pack\n0000";
+
+async function githubFetch(url: string, resource: "default branch" | "source file") {
+  const accept = resource === "default branch" ? refAdvertisementType : "application/octet-stream";
+  const response = await fetch(url, { headers: { "User-Agent": "Repograph", Accept: accept },
     cache: "no-store", signal: AbortSignal.timeout(30000) });
   if (response.status === 404) { await response.body?.cancel(); return null; }
   if (!response.ok) {
     await response.body?.cancel();
-    throw new Error(`Could not verify repository content with GitHub (HTTP ${response.status}). Try again later.`);
+    throw new Error(`Could not read the ${resource} from GitHub (HTTP ${response.status}). Try again later.`);
   }
   return response;
 }
 
+async function readHead(repositoryUrl: string) {
+  const response = await githubFetch(`${repositoryUrl}.git/info/refs?service=git-upload-pack`, "default branch");
+  if (!response) throw new Error("The public repository is no longer available on GitHub.");
+  if (response.headers.get("content-type")?.split(";")[0] !== refAdvertisementType || !response.body) {
+    await response.body?.cancel();
+    throw new Error("GitHub did not return a Git ref advertisement.");
+  }
+
+  // GitHub advertises HEAD first. Read one bounded pkt-line without downloading all refs.
+  const offset = refAdvertisementPrefix.length;
+  const bytes = Buffer.alloc(offset + 65520);
+  const reader = response.body.getReader();
+  let size = 0;
+  let end: number | undefined;
+  try {
+    while (size < bytes.length) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const chunk = value.subarray(0, bytes.length - size);
+      bytes.set(chunk, size);
+      size += chunk.length;
+      if (size < offset + 4) continue;
+      if (end === undefined) {
+        if (bytes.toString("latin1", 0, offset) !== refAdvertisementPrefix) break;
+        const length = bytes.toString("latin1", offset, offset + 4);
+        if (!/^[a-f\d]{4}$/i.test(length)) break;
+        end = offset + Number.parseInt(length, 16);
+        if (end < offset + 49 || end > bytes.length) break;
+      }
+      if (size < end) continue;
+      const head = /^([a-f\d]{40}) HEAD(?:\0[^\n]*)?\n?$/.exec(bytes.toString("latin1", offset + 4, end))?.[1];
+      if (head && !/^0+$/.test(head)) return head;
+      break;
+    }
+  } finally { await reader.cancel(); }
+  throw new Error("GitHub did not advertise a valid default-branch commit.");
+}
+
 async function readSource(base: string, commit: string, path: string) {
-  const response = await githubFetch(`${base}/${commit}/${path.split("/").map(encodeURIComponent).join("/")}`);
+  const response = await githubFetch(`${base}/${commit}/${path.split("/").map(encodeURIComponent).join("/")}`, "source file");
   if (!response) return null;
   if (!response.body) throw new Error(`GitHub returned no content for ${path}.`);
   const reader = response.body.getReader();
@@ -37,10 +79,7 @@ export function repositorySources(repositoryUrl: string, commit: string, context
   const raw = `https://raw.githubusercontent.com/${repo.owner}/${repo.name}`;
   return {
     async staleness() {
-      const response = await githubFetch(`https://api.github.com/repos/${repo.owner}/${repo.name}/commits/HEAD`);
-      if (!response) throw new Error("The public repository is no longer available on GitHub.");
-      const head = (await response.text()).trim();
-      if (!/^[a-f\d]{40}$/.test(head)) throw new Error("GitHub did not return a valid repository commit.");
+      const head = await readHead(repo.url);
       for (const file of context.members) {
         const source = await readSource(raw, head, file.path);
         if (!source || hash(source) !== file.contentHash) return `Repository content changed since this analysis (${file.path}). Re-analyse to explain the current code.`;

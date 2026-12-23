@@ -13,6 +13,7 @@ import { foldModules } from "../graph/fold.mts";
 import { readFile } from "node:fs/promises";
 import { generatorInput, generatorMessages } from "../lib/explanation-generation.mts";
 import { explanationInstructions } from "../lib/explanation-context.mts";
+import { repositorySources } from "../lib/explanation-github.mts";
 
 const temporaryDirectory = await realpath(tmpdir());
 const root = await mkdtemp(join(temporaryDirectory, "repograph-explain-check-"));
@@ -46,6 +47,45 @@ try {
   assert.deepEqual(summary.exports, ["task"]);
   assert.deepEqual(sourceSummary({ ...context.members[0], language: "javascript", path: "helpers.cjs" },
     "module.exports = { named: 1 }; exports.extra = 2;", false).exports, ["default", "extra", "named"]);
+
+  const storedCommit = "a".repeat(40);
+  let advertisedCommit = storedCommit;
+  let malformed = false;
+  let sourceChanged = false;
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
+    const headers = new Headers(init?.headers);
+    assert(!headers.has("Authorization"), "Public GitHub requests must be anonymous.");
+    assert.equal(init?.cache, "no-store");
+    if (url === "https://github.com/example/project.git/info/refs?service=git-upload-pack") {
+      const type = "application/x-git-upload-pack-advertisement";
+      assert.equal(headers.get("Accept"), type);
+      const head = `${advertisedCommit} HEAD\0symref=HEAD:refs/heads/main\n`;
+      const length = malformed ? "ffzz" : (head.length + 4).toString(16).padStart(4, "0");
+      const advertisement = Buffer.from(`001e# service=git-upload-pack\n0000${length}${head}0000`);
+      return new Response(new ReadableStream<Uint8Array>({ start(stream) {
+        stream.enqueue(advertisement.subarray(0, 36));
+        stream.enqueue(advertisement.subarray(36, 51));
+        stream.enqueue(advertisement.subarray(51));
+        stream.close();
+      } }), { headers: { "Content-Type": type } });
+    }
+    const prefix = `https://raw.githubusercontent.com/example/project/${advertisedCommit}/`;
+    assert(url.startsWith(prefix), `Unexpected GitHub request: ${url}`);
+    const source = sources.get(url.slice(prefix.length));
+    assert(source);
+    return new Response(sourceChanged ? "changed source" : source);
+  };
+  const publicSources = repositorySources("https://github.com/example/project", storedCommit, context);
+  assert.equal(await publicSources.staleness(), null);
+  assert.deepEqual(await publicSources.contextSources(), context.files.map((file) =>
+    sourceSummary(file, sources.get(file.path)!, context.members.includes(file))));
+  advertisedCommit = "b".repeat(40);
+  assert.match(await publicSources.staleness() ?? "", /moved beyond the analysed commit/);
+  sourceChanged = true;
+  assert.match(await publicSources.staleness() ?? "", /content changed.*logic\/task\.ts/);
+  malformed = true;
+  await assert.rejects(publicSources.staleness, /did not advertise a valid default-branch commit/);
 
   process.env.OPENROUTER_API_KEY = "fixture-key";
   process.env.LANGSMITH_API_KEY = "fixture-trace-key";

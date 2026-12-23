@@ -4,6 +4,8 @@ Visitors can create an account or sign in with Google or GitHub without an invit
 
 Selecting a file or folder keeps the Structure and Explanation tabs. Explain and Explain again keep their existing source grounding, model, cache, links, and tracing. The repository chat, its endpoints, and its separate service are outside the release.
 
+Explanation reads the current default-branch commit through GitHub’s public Git transport. It verifies file contents at the resolved commit and still reports stale or unavailable source. The hosted demo needs no GitHub token.
+
 The release runs as one long-running Next.js Node process with production Clerk, Supabase, and Explanation credentials. A fresh production database needs only the core schema and Explanation cache. Existing data is preserved.
 
 ## Manual acceptance
