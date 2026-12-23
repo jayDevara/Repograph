@@ -4,6 +4,8 @@ Sign in, paste a public JavaScript or TypeScript GitHub repository URL, and
 explore its parsed imports, routes, and coverage. Select a file or folder in the
 map to open its Structure and Explanation tabs.
 
+[Try the live demo](https://repograph-79cm.onrender.com).
+
 See [deployment](docs/deployment.md) for public Google and GitHub sign-up,
 production environment variables, and the release check.
 
