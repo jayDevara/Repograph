@@ -9,9 +9,18 @@ if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
   throw new Error("NEXT_PUBLIC_SUPABASE_URL must be an HTTP(S) URL.");
 }
 
+const appOrigin = process.env.APP_ORIGIN?.trim();
+if (appOrigin) {
+  const url = URL.parse(appOrigin);
+  if (!url || !["https:", "http:"].includes(url.protocol) || url.origin !== appOrigin) {
+    throw new Error("APP_ORIGIN must be an HTTP(S) origin without a path or trailing slash.");
+  }
+}
+
 export const env = {
   clerkPublishableKey: required("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"),
   clerkSecretKey: required("CLERK_SECRET_KEY"),
   supabaseUrl,
   supabasePublishableKey: required("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+  appOrigin,
 };

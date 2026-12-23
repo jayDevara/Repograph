@@ -1,0 +1,26 @@
+.coverage-banner {
+  min-width: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--toolbar);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.coverage-banner > summary {
+  min-height: 36px;
+  padding: 8px 14px;
+}
+
+.coverage-banner > summary:focus-visible { outline-offset: -2px; }
+.coverage-banner > summary > * { display: inline-block; margin-inline-end: 16px; }
+.coverage-banner > summary > :last-child { margin-inline-end: 0; }
+.coverage-banner strong { font-weight: 500; }
+.coverage-figure { white-space: nowrap; }
+.coverage-details { max-height: min(36dvh, 320px); overflow: auto; padding: 0 14px 12px; color: var(--muted); }
+.coverage-details:focus-visible { outline-offset: -2px; }
+.coverage-details > p + p { margin-top: 4px; }
+.coverage-breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px 24px; margin-top: 12px; }
+.coverage-breakdown section { min-width: 0; overflow-wrap: anywhere; }
+.coverage-breakdown h2 { color: var(--foreground); font-size: .75rem; }
+.coverage-breakdown p { margin-top: 4px; }
+.coverage-breakdown ul { margin: 4px 0 0; padding-inline-start: 16px; }

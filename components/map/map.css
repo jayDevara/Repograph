@@ -1,0 +1,275 @@
+.repository-map {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--background);
+}
+
+:root {
+  --edge-neutral: #80808a;
+  --edge-in: #187044;
+  --edge-out: #965000;
+  --edge-both: var(--foreground);
+  --boundary-strong: #80808a;
+  --kind-typescript: #7252a3;
+  --kind-javascript: #a0335d;
+}
+
+:root[data-theme="dark"] {
+  --edge-neutral: #84848f;
+  --edge-in: #72c598;
+  --edge-out: #e2ae63;
+  --boundary-strong: #93939e;
+  --kind-typescript: #bba1e5;
+  --kind-javascript: #efa0bf;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --edge-neutral: #84848f;
+    --edge-in: #72c598;
+    --edge-out: #e2ae63;
+    --boundary-strong: #93939e;
+    --kind-typescript: #bba1e5;
+    --kind-javascript: #efa0bf;
+  }
+}
+
+.repository-map .react-flow {
+  --xy-background-color: var(--background);
+  --xy-edge-stroke: var(--edge-neutral);
+  --xy-edge-stroke-width: 1.2;
+  --xy-attribution-background-color: var(--toolbar);
+  --xy-node-color: var(--foreground);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: .75rem;
+}
+
+.repository-map .react-flow__node-module {
+  border: 0;
+  background: transparent;
+}
+
+.module-card {
+  position: relative;
+  height: 100%;
+  border: 1px solid var(--boundary-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: .75rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.module-card[data-dimmed="true"] {
+  border-color: color-mix(in srgb, var(--boundary-strong) 22%, var(--background));
+}
+.module-card[data-dimmed="true"]:has(:focus-visible) { border-color: var(--boundary-strong); }
+.module-card[data-selected="true"] { border-color: var(--accent); }
+.module-card[data-highlighted="true"] { border-color: var(--accent); outline: 1px solid var(--accent); }
+.module-card[data-highlighted="true"] .module-toggle { opacity: 1; }
+.file-entry[data-highlighted="true"] .file-row, .module-overflow-entry[data-highlighted="true"] .module-overflow {
+  background: var(--selection);
+  color: var(--selection-text);
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* Dim each visual unit once, including its ports. A keyboard focus exception
+   restores only the focused control, rather than an unrelated panel's rows. */
+.module-toggle[data-dimmed="true"],
+.file-entry[data-dimmed="true"],
+.module-overflow-entry[data-dimmed="true"],
+.module-row-ports[data-dimmed="true"],
+.module-ports[data-dimmed="true"] { opacity: .22; }
+.module-toggle[data-dimmed="true"]:focus-visible,
+.file-entry[data-dimmed="true"]:has(:focus-visible) { opacity: 1; }
+/* Hover restores the same visual unit as keyboard focus, even when unrelated
+   to the current selection. Keep this after the dimming rule. */
+.file-entry[data-highlighted="true"],
+.module-overflow-entry[data-highlighted="true"] { opacity: 1; }
+
+.module-toggle {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--foreground);
+  text-align: start;
+  font-size: .75rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.module-toggle[aria-pressed="true"],
+.file-row[aria-pressed="true"] {
+  background: var(--selection);
+  color: var(--selection-text);
+}
+.module-toggle[aria-pressed="true"] .module-metrics { color: var(--selection-text); }
+
+.file-row[aria-pressed="true"] { box-shadow: inset 2px 0 var(--accent); }
+.module-toggle[aria-expanded="true"] { justify-content: flex-start; border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: inset 0 -1px var(--border); }
+
+.module-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.folder-disclosure { flex-shrink: 0; }
+.map-path { font-family: var(--font-geist-mono), monospace; white-space: nowrap; }
+.module-title .map-path { user-select: text; }
+
+.module-metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-geist-mono), monospace;
+}
+
+.module-metrics > :first-child { margin-inline-end: auto; }
+.direction-in { color: var(--edge-in); }
+.direction-out { color: var(--edge-out); }
+
+.file-row {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) 5ch 5ch;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--foreground);
+  text-align: start;
+  font-size: .75rem;
+  line-height: 1.5;
+  font-family: var(--font-geist-mono), monospace;
+}
+
+.file-label { min-width: 0; user-select: text; }
+.file-fan-in, .file-fan-out { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.category-swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+}
+.category-typescript { background: var(--kind-typescript); }
+.category-javascript { background: var(--kind-javascript); }
+
+.module-overflow {
+  padding: 0 8px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: .6875rem;
+  line-height: 1.5;
+}
+
+.module-file-scroll {
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--boundary-strong) var(--surface);
+}
+.module-file-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.map-navigation button:disabled { cursor: default; }
+
+.repository-map .react-flow__handle {
+  width: 5px;
+  height: 5px;
+  min-width: 5px;
+  min-height: 5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--edge-neutral);
+  pointer-events: none;
+}
+
+.module-card button:focus-visible {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.map-navigation {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--toolbar);
+  color: var(--foreground);
+}
+
+.map-navigation button, .map-navigation summary {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: var(--toolbar);
+  color: var(--foreground);
+  font-size: .75rem;
+  line-height: 1.5;
+}
+
+.map-zoom { min-width: 4ch; text-align: center; font-variant-numeric: tabular-nums; }
+.map-navigation > button:last-of-type { margin-inline-start: 4px; border-inline-start-color: var(--border); border-radius: 0; }
+.map-navigation summary { list-style: none; }
+.map-navigation summary::-webkit-details-marker { display: none; }
+.map-pan-menu { position: relative; border-inline-start: 1px solid var(--border); }
+.map-pan-buttons {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc(100% + 10px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(44px, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--boundary-strong);
+  border-radius: 4px;
+  background: var(--toolbar);
+}
+
+.repository-map .react-flow__attribution { font-size: .75rem; }
+.repository-map .react-flow__attribution a { color: var(--muted); }
+
+@media (hover: hover) {
+  .map-navigation button:not(:disabled):hover, .map-navigation summary:hover { background: var(--surface-subtle); }
+  .module-toggle:hover, .file-row:hover { background: var(--surface-subtle); }
+  .module-toggle[aria-pressed="true"]:hover, .file-row[aria-pressed="true"]:hover { background: var(--selection); }
+}
+
+@media (forced-colors: active) {
+  .module-card, .map-navigation { border-color: CanvasText; }
+  .module-card button:focus-visible { outline-color: Highlight; }
+  .module-toggle[aria-pressed="true"], .file-row[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .repository-map .react-flow__edge-path { stroke: CanvasText !important; }
+  .module-toggle[data-dimmed="true"], .file-entry[data-dimmed="true"], .module-overflow-entry[data-dimmed="true"] { opacity: 1; }
+  .map-navigation button, .map-navigation summary { border-color: ButtonText; }
+}

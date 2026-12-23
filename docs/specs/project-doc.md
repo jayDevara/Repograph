@@ -10,8 +10,7 @@ Sign in with GitHub, paste a public TypeScript or JavaScript repository URL, and
 breaks two levels out if it changes. Ask for an explanation and get a paragraph
 written from that file and its real neighbours.
 
-Then a panel where you can ask the repository a question and watch it look the
-answer up.
+The [public release spec](release.md) defines the final shipping scope.
 
 ## The problem
 
@@ -101,8 +100,6 @@ tool drifts toward becoming a code reviewer. Both are refused.
   wasn't.
 - Live progress during parsing, because parsing a real repository is not
   instant.
-- A chat panel answered by an agent that looks facts up rather than recalling
-  them.
 - A check on whether the AI ever names a file that doesn't exist.
 
 ## Out of scope, and why
@@ -229,5 +226,3 @@ Not "it looks right". Specifics:
 - Every table in the schema has row-level security enabled. Not most of them.
 - An explanation never names a file absent from the repository, and that is
   demonstrated by a check rather than asserted.
-- The chat panel shows what it looked up before it answers. An answer arriving
-  with no lookups behind it is the exact failure this product exists to prevent.

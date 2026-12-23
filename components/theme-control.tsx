@@ -26,8 +26,8 @@ function subscribe(onChange: () => void) {
 export function ThemeControl() {
   const theme = useSyncExternalStore(subscribe, readTheme, () => "system");
   return (
-    <label className="theme-control">Theme
-      <select value={theme} onChange={(event) => {
+    <label className="theme-control"><span className="theme-label">Theme</span>
+      <select aria-label="Theme" value={theme} onChange={(event) => {
         const value = event.target.value;
         document.documentElement.dataset.theme = value;
         try { localStorage.setItem(storageKey, value); } catch { /* Apply this visit's choice even if storage is blocked. */ }

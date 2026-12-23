@@ -1,0 +1,5 @@
+{
+  "candidatePromptHash": "f48c297a3ab26d45b8bcc230f31118c0e5d0c38efd0a3cf17f1e624f8bbe51f2",
+  "candidateModel": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "holdoutFingerprint": "23e1ed2bac5269149f43efb09ab92396cc4ff5c4c41c53e4b7d26ac7185ea227"
+}
